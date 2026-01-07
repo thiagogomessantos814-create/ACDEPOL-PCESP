@@ -1,0 +1,44 @@
+bot.py
+import discord
+from discord import app_commands
+from discord.ext import commands
+import os
+
+TOKEN = os.getenv("TOKEN")
+
+intents = discord.Intents.default()
+intents.members = True
+
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+ROLE_ID = 1458286829257097398  # BH Cidadão
+
+@bot.event
+async def on_ready():
+    await bot.tree.sync()
+    print("Bot online")
+
+class ConcursoView(discord.ui.View):
+    @discord.ui.button(label="Concurso Policial", style=discord.ButtonStyle.success)
+    async def concurso(self, interaction: discord.Interaction, button: discord.ui.Button):
+        role = interaction.guild.get_role(ROLE_ID)
+        if role:
+            await interaction.user.add_roles(role)
+            await interaction.response.send_message(
+                f"✅ Registro feito\nNome: {interaction.user.name}\nID: {interaction.user.id}",
+                ephemeral=True
+            )
+        else:
+            await interaction.response.send_message("❌ Cargo não encontrado", ephemeral=True)
+
+@bot.tree.command(name="concurso", description="Registro Concurso Policial")
+async def concurso(interaction: discord.Interaction):
+    embed = discord.Embed(
+        title="ACADEPOL - Concurso Policial",
+        description="Clique no botão abaixo para se registrar.",
+        color=0x2f3136
+    )
+    embed.set_thumbnail(url="https://i.imgur.com/2yaf2wb.png")
+    await interaction.response.send_message(embed=embed, view=ConcursoView())
+
+bot.run(TOKEN)
